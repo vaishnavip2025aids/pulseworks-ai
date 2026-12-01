@@ -4,13 +4,44 @@ import { STATUS_LABEL } from "./TaskCard";
 
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 
+
 export default function TaskForm({ onCreate, onCancel }) {
   const uid = useId();
   const [values, setValues] = useState(emptyTaskForm);
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
+  const [attachment, setAttachment] = useState(null);
+  const [fileError, setFileError] = useState("");
 
   const id = (name) => `${uid}-${name}`;
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+
+    setFileError("");
+    setAttachment(null);
+
+    if (!file) return;
+
+    const allowedTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/webp"
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+      setFileError("Only JPG, PNG and WEBP images are allowed");
+      e.target.value = "";
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setFileError("Image size must not exceed 5 MB");
+      e.target.value = "";
+      return;
+    }
+
+    setAttachment(file);
+  };
 
   const revalidate = (next, nextTouched) => {
     const { errors: all } = validateTask(next);
@@ -42,7 +73,12 @@ export default function TaskForm({ onCreate, onCancel }) {
       document.getElementById(id(first))?.focus();
       return;
     }
-    onCreate(data);
+    onCreate({
+      ...data,
+      attachment
+    });
+    setAttachment(null);
+    setFileError("");
     setValues(emptyTaskForm);
     setErrors({});
     setTouched({});
@@ -125,6 +161,33 @@ export default function TaskForm({ onCreate, onCancel }) {
         <input type="text" autoComplete="off" {...field("tags")} />
         <Err name="tags" />
       </div>
+
+      <div className="field">
+        <label htmlFor={id("attachment")}>
+          Task Attachment
+          <span className="field__opt"> optional · Max 5 MB</span>
+        </label>
+
+        <input
+          id={id("attachment")}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={handleFileChange}
+        />
+
+        {attachment && (
+          <p className="field__hint">
+            Selected: {attachment.name}
+          </p>
+        )}
+
+        {fileError && (
+          <p className="field__err" role="alert">
+            {fileError}
+          </p>
+        )}
+      </div>
+
 
       <div className="form__actions">
         <button type="button" className="btn btn--ghost" onClick={onCancel}>Cancel</button>

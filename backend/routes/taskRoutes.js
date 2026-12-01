@@ -1,3 +1,4 @@
+
 const express = require("express");
 const router = express.Router();
 
@@ -8,11 +9,32 @@ const {
     updateTask,
     deleteTask
 } = require("../controllers/taskController");
+const parseTaskForm = (req, res, next) => {
+    try {
+        if (typeof req.body.tags === "string") {
+            req.body.tags = JSON.parse(req.body.tags);
+        }
+        next();
+    } catch {
+        res.status(400).json({
+            success: false,
+            message: "Invalid tags format"
+        });
+    }
+};
 
 const validate = require("../middleware/validate");
+const upload = require("../middleware/upload");
 const taskValidation = require("../controllers/taskValidation");
 
-router.post("/", validate(taskValidation), createTask);
+// Create task with optional image attachment
+router.post(
+    "/",
+    upload.single("attachment"),
+    parseTaskForm,
+    validate(taskValidation),
+    createTask
+);
 
 router.get("/", getTasks);
 

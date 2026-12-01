@@ -11,13 +11,23 @@ export const getTasks = async () => {
     return result.data;
 };
 
+
 export const createTask = async (task) => {
+    const formData = new FormData();
+
+    Object.entries(task).forEach(([key, value]) => {
+        if (key === "attachment") {
+            if (value) formData.append("attachment", value);
+        } else if (key === "tags") {
+            formData.append(key, JSON.stringify(value));
+        } else if (value !== undefined && value !== null) {
+            formData.append(key, value);
+        }
+    });
+
     const response = await fetch(`${API_URL}/tasks`, {
         method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify(task)
+        body: formData
     });
 
     const result = await response.json();
@@ -28,6 +38,7 @@ export const createTask = async (task) => {
 
     return result.data;
 };
+
 
 export const deleteTask = async (id) => {
     const response = await fetch(`${API_URL}/tasks/${id}`, {

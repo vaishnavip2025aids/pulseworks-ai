@@ -18,6 +18,18 @@ const errorMiddleware = (err, req, res, next) => {
         statusCode = 409;
         message = "Email already exists";
     }
+    if (err instanceof require("multer").MulterError) {
+        statusCode = err.code === "LIMIT_FILE_SIZE" ? 413 : 400;
+
+        message = err.code === "LIMIT_FILE_SIZE"
+            ? "Image size must not exceed 5 MB"
+            : err.message;
+    }
+
+    if (err.message === "Only JPG, PNG and WEBP images are allowed") {
+        statusCode = 400;
+        message = err.message;
+    }
 
     res.status(statusCode).json({
         success: false,

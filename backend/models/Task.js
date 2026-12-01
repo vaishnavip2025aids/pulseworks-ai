@@ -57,6 +57,21 @@ const taskSchema = new mongoose.Schema(
             }
         },
 
+        attachmentUrl: {
+            type: String,
+            default: null,
+            validate: {
+                validator: function (value) {
+                    return !value || (
+                        value.startsWith("https://") &&
+                        value.includes("res.cloudinary.com")
+                    );
+                },
+                message: "Attachment must be a valid Cloudinary HTTPS URL"
+            }
+        },
+
+
         createdBy: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "User",

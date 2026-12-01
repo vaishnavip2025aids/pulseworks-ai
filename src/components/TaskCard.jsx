@@ -21,6 +21,31 @@ export default function TaskCard({ task, onAdvance, onDelete }) {
       <h3 className="task__title">{task.title}</h3>
       {task.description && <p className="task__desc">{task.description}</p>}
 
+      {task.attachmentUrl && (
+        <div className="task__attachment">
+          <img
+            src={task.attachmentUrl}
+            alt={`Attachment for ${task.title}`}
+            loading="lazy"
+            style={{
+              width: "100%",
+              maxHeight: "200px",
+              objectFit: "cover",
+              borderRadius: "10px",
+              marginTop: "12px"
+            }}
+          />
+
+          <a
+            href={task.attachmentUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            View attachment
+          </a>
+        </div>
+      )}
+
       {task.tags.length > 0 && (
         <ul className="tags">
           {task.tags.map((t) => (

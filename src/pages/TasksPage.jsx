@@ -6,6 +6,7 @@ import { useTasks } from "../context/TasksContext";
 import { STATUSES } from "../schemas/taskSchema";
 import useAsyncAction from "../hooks/useAsyncAction";
 import { fetchSampleTasks } from "../services/externalTasksApi";
+import { createTask } from "../services/taskApi";
 
 export default function TasksPage() {
   const { tasks, search, setSearch, addTask, advanceTask, removeTask, importTasks } = useTasks();
@@ -57,7 +58,15 @@ export default function TasksPage() {
 
       {formOpen && (
         <section className="panel" aria-label="New task">
-          <TaskForm onCreate={(d) => { addTask(d); closeForm(); }} onCancel={closeForm} />
+
+          <TaskForm
+            onCreate={(data) => {
+              addTask(data);
+              closeForm();
+            }}
+            onCancel={closeForm}
+          />
+
         </section>
       )}
 
