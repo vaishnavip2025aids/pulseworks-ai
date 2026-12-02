@@ -1,7 +1,7 @@
 const API_URL = import.meta.env.VITE_API_BASE_URL;
 
 export const getTasks = async () => {
-    const response = await fetch(`${API_URL}/tasks`);
+    const response = await fetch(`${API_URL}/tasks`, { credentials: "include" });
 
     if (!response.ok) {
         throw new Error("Failed to fetch tasks");
@@ -27,6 +27,7 @@ export const createTask = async (task) => {
 
     const response = await fetch(`${API_URL}/tasks`, {
         method: "POST",
+        credentials: "include",
         body: formData
     });
 
@@ -42,7 +43,8 @@ export const createTask = async (task) => {
 
 export const deleteTask = async (id) => {
     const response = await fetch(`${API_URL}/tasks/${id}`, {
-        method: "DELETE"
+        method: "DELETE",
+        credentials: "include"
     });
 
     if (!response.ok) {

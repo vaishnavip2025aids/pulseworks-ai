@@ -1,4 +1,5 @@
 import { NavLink } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 const PAGES = [
   { to: "/tasks", label: "Tasks", icon: "M4 6h12M4 10h12M4 14h8" },
@@ -17,6 +18,7 @@ const Icon = ({ d }) => (
 );
 
 export default function Sidebar({ open, onClose, counts }) {
+  const { user } = useAuth();
   return (
     <>
       <div className={`scrim ${open ? "scrim--on" : ""}`} onClick={onClose} aria-hidden="true" />
@@ -31,6 +33,11 @@ export default function Sidebar({ open, onClose, counts }) {
                 </NavLink>
               </li>
             ))}
+            {user?.role === "admin" && (
+              <li><NavLink to="/admin/users" className={({ isActive }) => `nav__item ${isActive ? "nav__item--active" : ""}`}>
+                <span>Admin · Users</span>
+              </NavLink></li>
+            )}
             {SOON.map((p) => (
               <li key={p.label}>
                 <button className="nav__item" disabled>
