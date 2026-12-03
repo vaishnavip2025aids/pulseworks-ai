@@ -1,4 +1,8 @@
-require("dotenv").config();
+const path = require("path");
+
+require("dotenv").config({
+    path: path.join(__dirname, ".env")
+});
 const express = require("express");
 const helmet = require("helmet");
 const cors = require("cors");
@@ -8,6 +12,7 @@ const connectDB = require("./config/db");
 const taskRoutes = require("./routes/taskRoutes");
 const userRoutes = require("./routes/userRoutes");
 const authRoutes = require("./routes/authRoutes");
+const aiRoutes = require("./routes/aiRoutes");
 const errorMiddleware = require("./middleware/errorMiddleware");
 
 if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
@@ -39,6 +44,7 @@ app.get("/", (req, res) => res.json({ success: true, message: "PulseWorks Backen
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/tasks", taskRoutes);
+app.use("/api/ai", aiRoutes);
 
 app.use((req, res, next) => {
     const error = new Error("API route not found");
