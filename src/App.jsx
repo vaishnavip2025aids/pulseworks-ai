@@ -8,6 +8,7 @@ import AnalyticsPage from "./pages/AnalyticsPage";
 import SettingsPage from "./pages/SettingsPage";
 import AdminUsersPage from "./pages/AdminUsersPage";
 import NotFoundPage from "./pages/NotFoundPage";
+import ActivityChatPage from "./pages/ActivityChatPage";
 
 export default function App() {
   return <Routes>
@@ -22,6 +23,7 @@ export default function App() {
         <Route element={<ProtectedRoute roles={["admin"]} />}>
           <Route path="admin/users" element={<AdminUsersPage />} />
         </Route>
+        <Route path="activity-chat" element={<ActivityChatPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Route>

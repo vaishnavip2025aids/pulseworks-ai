@@ -5,6 +5,11 @@ const PAGES = [
   { to: "/tasks", label: "Tasks", icon: "M4 6h12M4 10h12M4 14h8" },
   { to: "/analytics", label: "Analytics", icon: "M4 16V9M10 16V4M16 16v-5" },
   { to: "/settings", label: "Settings", icon: "M10 7a3 3 0 100 6 3 3 0 000-6zM10 2v2M10 16v2M2 10h2M16 10h2M4.5 4.5l1.4 1.4M14.1 14.1l1.4 1.4M4.5 15.5l1.4-1.4M14.1 5.9l1.4-1.4" },
+  {
+    to: "/activity-chat",
+    label: "Activity & Chat",
+    icon: "M4 4h12v9H9l-5 4V4z"
+  }
 ];
 const SOON = [
   { label: "Files", note: "Day 6", icon: "M5 3h6l4 4v10H5z" },
