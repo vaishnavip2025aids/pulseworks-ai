@@ -26,14 +26,27 @@ function parseCookies(cookieHeader = "") {
     return cookies;
 }
 
+
 function initializeSocket(server, allowedOrigins) {
     io = new Server(server, {
         cors: {
             origin: allowedOrigins,
             methods: ["GET", "POST"],
             credentials: true
+        },
+
+        // Validate browser origins for Socket.IO connections
+        allowRequest: (req, callback) => {
+            const origin = req.headers.origin;
+
+            if (!origin || allowedOrigins.includes(origin)) {
+                return callback(null, true);
+            }
+
+            return callback("Origin not allowed", false);
         }
     });
+
 
     io.use(async (socket, next) => {
         try {

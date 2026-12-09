@@ -15,53 +15,94 @@ const taskRoutes = require("./routes/taskRoutes");
 const userRoutes = require("./routes/userRoutes");
 const authRoutes = require("./routes/authRoutes");
 const aiRoutes = require("./routes/aiRoutes");
+const activityRoutes = require("./routes/activityRoutes");
+const chatRoutes = require("./routes/chatRoutes");
 const errorMiddleware = require("./middleware/errorMiddleware");
 
 const app = express();
 
+// Allowed frontend origins
 const allowedOrigins = (
     process.env.CLIENT_URL || "http://localhost:5173"
-).split(",").map(v => v.trim());
+)
+    .split(",")
+    .map(origin => origin.trim())
+    .filter(Boolean);
 
+// Security headers
 app.use(helmet());
 
+// CORS configuration
 app.use(cors({
     origin: (origin, callback) => {
         if (!origin || allowedOrigins.includes(origin)) {
             return callback(null, true);
         }
-        callback(new Error("Origin not allowed by CORS"));
+
+        return callback(new Error("Origin not allowed by CORS"));
     },
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
-    allowedHeaders: ["Content-Type"],
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
     credentials: true
 }));
 
+// HTTPS enforcement in production
+app.use((req, res, next) => {
+    if (
+        process.env.NODE_ENV === "production" &&
+        !req.secure
+    ) {
+        return res.redirect(
+            308,
+            `https://${req.get("host")}${req.originalUrl}`
+        );
+    }
+
+    next();
+});
+
+// Request parsing and sanitization
 app.use(express.json({ limit: "10kb" }));
-app.use(express.urlencoded({ extended: false, limit: "10kb" }));
+app.use(express.urlencoded({
+    extended: false,
+    limit: "10kb"
+}));
 app.use(cookieParser());
 app.use(mongoSanitize());
 
+// Health check
+app.get("/health", (req, res) => {
+    res.status(200).json({
+        success: true,
+        message: "PulseWorks API is running",
+        environment: process.env.NODE_ENV
+    });
+});
+
+// Root endpoint
 app.get("/", (req, res) => {
-    res.json({
+    res.status(200).json({
         success: true,
         message: "PulseWorks Backend API is running"
     });
 });
 
+// API routes
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/tasks", taskRoutes);
 app.use("/api/ai", aiRoutes);
-app.use("/api/activity", require("./routes/activityRoutes"));
-app.use("/api/chat", require("./routes/chatRoutes"));
+app.use("/api/activity", activityRoutes);
+app.use("/api/chat", chatRoutes);
 
+// 404 handler
 app.use((req, res, next) => {
     const error = new Error("API route not found");
     error.statusCode = 404;
     next(error);
 });
 
+// Global error handler
 app.use(errorMiddleware);
 
 module.exports = app;

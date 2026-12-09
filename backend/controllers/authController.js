@@ -1,13 +1,19 @@
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 
-const cookieOptions = () => ({
-    httpOnly: true,
-    secure: process.env.COOKIE_SECURE === "true",
-    sameSite: process.env.COOKIE_SAME_SITE || "lax",
-    path: "/",
-    maxAge: 7 * 24 * 60 * 60 * 1000
-});
+
+const cookieOptions = () => {
+    const isProduction = process.env.NODE_ENV === "production";
+
+    return {
+        httpOnly: true,
+        secure: isProduction,
+        sameSite: isProduction ? "none" : "lax",
+        path: "/",
+        maxAge: 7 * 24 * 60 * 60 * 1000
+    };
+};
+
 
 const createToken = (id) => jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "7d" });
 const publicUser = (user) => ({
@@ -43,11 +49,14 @@ exports.login = async (req, res, next) => {
 exports.me = (req, res) => res.json({ success: true, user: publicUser(req.user) });
 
 exports.logout = (req, res) => {
-    res.clearCookie("token", {
-        httpOnly: true,
-        secure: process.env.COOKIE_SECURE === "true",
-        sameSite: process.env.COOKIE_SAME_SITE || "lax",
-        path: "/"
+    const options = cookieOptions();
+
+    delete options.maxAge;
+
+    res.clearCookie("token", options);
+
+    res.json({
+        success: true,
+        message: "Logged out successfully"
     });
-    res.json({ success: true, message: "Logged out successfully" });
 };
