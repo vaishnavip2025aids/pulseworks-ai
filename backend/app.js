@@ -20,7 +20,8 @@ const chatRoutes = require("./routes/chatRoutes");
 const errorMiddleware = require("./middleware/errorMiddleware");
 
 const app = express();
-
+// Trust Render's reverse proxy for HTTPS detection
+app.set("trust proxy", 1);
 // Allowed frontend origins
 const allowedOrigins = (
     process.env.CLIENT_URL || "http://localhost:5173"
