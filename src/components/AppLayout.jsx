@@ -19,7 +19,13 @@ export default function AppLayout() {
   }, [location.pathname]);
 
   useEffect(() => {
-    const titles = { "/tasks": "Tasks", "/analytics": "Analytics", "/settings": "Settings" };
+    const titles = {
+      "/tasks": "Tasks",
+      "/analytics": "Analytics",
+      "/settings": "Settings",
+      "/documents": "Document Intelligence",
+      "/activity-chat": "Activity & Chat"
+    };
     document.title = `${titles[location.pathname] || "Not found"} - ${settings.workspaceName}`;
   }, [location.pathname, settings.workspaceName]);
 

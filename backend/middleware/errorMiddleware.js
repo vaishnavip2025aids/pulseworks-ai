@@ -30,6 +30,22 @@ const errorMiddleware = (err, req, res, next) => {
         statusCode = 400;
         message = err.message;
     }
+    if (err instanceof require("multer").MulterError) {
+        statusCode = err.code === "LIMIT_FILE_SIZE" ? 413 : 400;
+
+        message = err.code === "LIMIT_FILE_SIZE"
+            ? "File size must not exceed 10 MB"
+            : err.message;
+    }
+
+    if (
+        err.message === "Only PDF, DOCX and TXT files are allowed"
+    ) {
+        statusCode = 400;
+        message = err.message;
+    }
+
+
 
     res.status(statusCode).json({
         success: false,
