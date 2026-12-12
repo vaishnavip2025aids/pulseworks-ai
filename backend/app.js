@@ -1,6 +1,7 @@
 
 const path = require("path");
 
+
 require("dotenv").config({
     path: path.join(__dirname, ".env")
 });
@@ -48,6 +49,7 @@ app.use(cors({
     allowedHeaders: ["Content-Type", "Authorization"],
     credentials: true
 }));
+
 
 // HTTPS enforcement in production
 app.use((req, res, next) => {
